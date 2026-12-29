@@ -16,7 +16,7 @@ VERSION = '1.0'
 
 
 import subprocess
-import os, sys
+import sys
 
 from functools import partial
 
@@ -39,6 +39,7 @@ def main():
 
     r = redis.Redis(arguments['-h'] or config.server, password=config.password)
 
-    callable = partial(subprocess.call, command)
-
-    run_with_lock_thread(r, callable, resource)
+    try:
+        run_with_lock_thread(r, partial(subprocess.call, command), resource)
+    except KeyboardInterrupt:
+        sys.exit(130)
